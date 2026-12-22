@@ -1134,29 +1134,30 @@
 
     const MINES_GRID = 25;
 
+    // ===== КАРТИНКИ С ПУТЯМИ К ФАЙЛАМ В РЕПОЗИТОРИИ =====
     const nishetaItems = [
-        { name: "Tec-9 | Уж-9", price: 3, rarity: "blue", chance: 30.0, emoji: "🔫" },
-        { name: "FAMAS | Серый призрак", price: 3, rarity: "blue", chance: 30.0, emoji: "🔫" },
-        { name: "R8 | Пустынный окрас", price: 7, rarity: "purple", chance: 11.333, emoji: "🔫" },
-        { name: "MP5-SD | Ликвидация", price: 7, rarity: "purple", chance: 11.333, emoji: "🔫" },
-        { name: "MAG-7 | Бессонница", price: 7, rarity: "purple", chance: 11.334, emoji: "🔫" },
-        { name: "MAC-10 | Арабесковая мозаика", price: 22, rarity: "pink", chance: 4.5, emoji: "🔫" },
-        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.5, emoji: "🔫" }
+        { name: "Tec-9 | Уж-9", price: 3, rarity: "blue", chance: 30.0, img: "skins/tec-9_уж-9.png" },
+        { name: "FAMAS | Серый призрак", price: 3, rarity: "blue", chance: 30.0, img: "skins/famas_серый_призрак.png" },
+        { name: "R8 | Пустынный окрас", price: 7, rarity: "purple", chance: 11.333, img: "skins/r8_пустынный_окрас.png" },
+        { name: "MP5-SD | Ликвидация", price: 7, rarity: "purple", chance: 11.333, img: "skins/mp5-sd_ликвидация.png" },
+        { name: "MAG-7 | Бессонница", price: 7, rarity: "purple", chance: 11.334, img: "skins/mag-7_бессонница.png" },
+        { name: "MAC-10 | Арабесковая мозаика", price: 22, rarity: "pink", chance: 4.5, img: "skins/mac-10_арабесковая_мозаика.png" },
+        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.5, img: "skins/ak-47_зимняя_зелень.png" }
     ];
 
     const schoolItems = [];
 
     const onePercentItems = [
-        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.0, emoji: "🔫" },
-        { name: "Ничего", price: 0, rarity: "empty", chance: 99.0, emoji: "❌", text: "ПУСТО" }
+        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.0, img: "skins/ak-47_зимняя_зелень.png" },
+        { name: "Ничего", price: 0, rarity: "empty", chance: 99.0, img: null, text: "ПУСТО" }
     ];
 
     const cases = [];
     for (let i = 1; i <= 5; i++) {
-        cases.push({ id: i, name: "Мусорка", price: 5, items: nishetaItems, emoji: "🗑️" });
+        cases.push({ id: i, name: "Мусорка", price: 5, items: nishetaItems, img: "cases/musorka.png" });
     }
     for (let i = 6; i <= 10; i++) {
-        cases.push({ id: i, name: "1%", price: 1, items: onePercentItems, emoji: "🎲" });
+        cases.push({ id: i, name: "1%", price: 1, items: onePercentItems, img: "cases/one_percent.png" });
     }
 
     const allSkins = [...nishetaItems];
@@ -1211,7 +1212,7 @@
         card.innerHTML = `
             <div class="case-title">${c.name}</div>
             <div class="case-image-container">
-                <span class="img-fallback">${c.emoji}</span>
+                <img src="${c.img}" alt="${c.name}" onerror="this.style.display='none'">
             </div>
             <div class="case-price-pill">${c.price} руб.</div>
         `;
@@ -1222,6 +1223,10 @@
         selectedCase = caseData;
         isSpinning = false;
         document.getElementById('menuTitle').innerText = caseData.name;
+        const menuImg = document.getElementById('menuCaseImg');
+        menuImg.src = caseData.img;
+        menuImg.onerror = function() { this.style.display = 'none'; };
+        menuImg.style.display = 'block';
         document.getElementById('caseImageWrapper').style.display = 'flex';
         document.getElementById('rouletteBlock').classList.remove('active');
         document.getElementById('rouletteResult').style.display = 'none';
@@ -1234,8 +1239,10 @@
         sortedItems.forEach(item => {
             const el = document.createElement('div');
             el.className = `item-slot ${item.rarity}`;
-            let content = `<span class="img-fallback">${item.emoji || '🔫'}</span>`;
-            if (item.text) {
+            let content = '';
+            if (item.img) {
+                content = `<img src="${item.img}" onerror="this.style.display='none'">`;
+            } else {
                 content = `<div style="font-size: 20px; font-weight: bold; color: ${item.price === 0 ? 'var(--red)' : 'var(--green)'}; margin-bottom: 5px;">${item.text}</div>`;
             }
             el.innerHTML = `${content}<div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
@@ -1299,7 +1306,7 @@
             if (randomItem.text) {
                 div.innerHTML = `<div style="font-size:14px;font-weight:bold;color:${randomItem.price===0?'var(--red)':'var(--green)'}">${randomItem.text}</div><div class="name">${randomItem.name}</div>`;
             } else {
-                div.innerHTML = `<span class="img-fallback">${randomItem.emoji || '🔫'}</span><div class="name">${randomItem.name}</div><div class="price">${randomItem.price} руб.</div>`;
+                div.innerHTML = `<img src="${randomItem.img}" onerror="this.style.display='none'"><div class="name">${randomItem.name}</div><div class="price">${randomItem.price} руб.</div>`;
             }
             track.appendChild(div);
         }
@@ -1454,9 +1461,9 @@
             moneyValue = Math.round(moneyValue * 100) / 100;
             const el = document.createElement('div');
             el.className = 'upg-slot';
-            const virtualItem = { name: "Денежный эквивалент", price: moneyValue, rarity: "gold", isMoney: true, emoji: "💵" };
+            const virtualItem = { name: "Денежный эквивалент", price: moneyValue, rarity: "gold", isMoney: true };
             el.onclick = () => selectTargetItem(virtualItem);
-            el.innerHTML = `<span class="img-fallback">💵</span><div class="name">Баланс</div><div class="price">${moneyValue} руб.</div>`;
+            el.innerHTML = `<div style="font-size:30px;font-weight:bold;color:var(--gold);margin-bottom:5px;">💵</div><div class="name">Баланс</div><div class="price">${moneyValue} руб.</div>`;
             targetList.appendChild(el);
             return;
         }
@@ -1465,7 +1472,7 @@
             el.className = 'upg-slot';
             if (upgTargetItem === item) el.classList.add('selected');
             el.onclick = () => selectTargetItem(item);
-            el.innerHTML = `<span class="img-fallback">${item.emoji || '🔫'}</span><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
+            el.innerHTML = `<img src="${item.img}" onerror="this.style.display='none'"><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
             targetList.appendChild(el);
         });
     }
@@ -1483,7 +1490,7 @@
             const item = idx !== undefined ? inventory[idx] : null;
             if (item) {
                 html += `<div class="selected-skin-slot filled ${item.rarity}" onclick="removeSelectedSlot(${i})" title="Убрать">
-                    <span class="img-fallback">${item.emoji || '🔫'}</span>
+                    <img src="${item.img}" onerror="this.style.display='none'">
                     <div class="slot-name">${item.name}</div>
                     <div class="slot-price">${item.price} руб.</div>
                 </div>`;
@@ -1510,7 +1517,7 @@
                 rightCard.innerHTML = `<div style="font-size:80px;color:var(--gold);margin-bottom:10px;">💵</div><div class="name">Денежный эквивалент</div><div class="price">${upgTargetItem.price} руб.</div>`;
             } else {
                 rightCard.className = `selected-skin-card ${upgTargetItem.rarity}`;
-                rightCard.innerHTML = `<div style="font-size:100px;margin-bottom:10px;">${upgTargetItem.emoji || '🔫'}</div><div class="name">${upgTargetItem.name}</div><div class="price">${upgTargetItem.price} руб.</div>`;
+                rightCard.innerHTML = `<img src="${upgTargetItem.img}" onerror="this.style.display='none'" style="width:80%;max-width:300px;height:200px;object-fit:contain;margin-bottom:10px;"><div class="name">${upgTargetItem.name}</div><div class="price">${upgTargetItem.price} руб.</div>`;
             }
         } else {
             rightCard.className = 'selected-skin-card placeholder';
@@ -1527,7 +1534,7 @@
                 el.className = 'upg-slot';
                 if (upgMyIndices.includes(index)) el.classList.add('selected');
                 el.onclick = () => selectMyItem(index);
-                el.innerHTML = `<span class="img-fallback">${item.emoji || '🔫'}</span><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
+                el.innerHTML = `<img src="${item.img}" onerror="this.style.display='none'"><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
                 myList.appendChild(el);
             });
         }
@@ -1951,7 +1958,7 @@
         } else {
             grid.innerHTML = inventory.map((item, index) => `
                 <div class="upg-slot ${item.rarity} sellable-item">
-                    <span class="img-fallback">${item.emoji || '🔫'}</span>
+                    <img src="${item.img}" onerror="this.style.display='none'">
                     <div class="name">${item.name}</div>
                     <div class="price">${item.price} руб.</div>
                     <div class="sell-overlay">
