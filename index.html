@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCHOOL DROP</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --panel: #15151f;
+            --panel2: #1a1a25;
+            --gold: #ffcc00;
+            --orange: #ff6600;
+            --text: #ffffff;
+            --text-dim: #888888;
+            --rarity-blue: #4b69ff;
+            --rarity-purple: #8847ff;
+            --rarity-pink: #d32ce6;
+            --rarity-red: #eb4b4b;
+            --rarity-gold: #ffd700;
+            --green: #4caf50;
+            --red: #f44336;
+            --gray: #444;
+            --bronze: #cd7f32;
+            --silver: #c0c0c0;
+            --platinum: #e5e4e2;
+            --diamond: #b9f2ff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+
+        body {
+            -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, textarea, [contenteditable] {
+            -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text;
+        }
+        img { -webkit-user-drag: none; user-drag: none; }
+
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-track { background: #0a0a12; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--orange) 0%, var(--gold) 100%);
+            border-radius: 6px; border: 2px solid #0a0a12;
+            box-shadow: 0 0 10px rgba(255,102,0,0.4); transition: all 0.2s;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 100%);
+            box-shadow: 0 0 15px rgba(255,204,0,0.8);
+        }
+        ::-webkit-scrollbar-corner { background: #0a0a12; }
+        * { scrollbar-width: thin; scrollbar-color: var(--orange) #0a0a12; }
+
+        body {
+            background-color: var(--bg); color: var(--text); min-height: 100vh;
+            display: flex; flex-direction: column;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,102,0,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255,204,0,0.06) 0%, transparent 50%);
+        }
+
+        header {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0d0d14 100%);
+            border-bottom: 1px solid #2a2a35;
+            padding: 18px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 500;
+            min-height: 76px;
+        }
+        .header-left { display: flex; align-items: center; gap: 40px; }
+        .logo {
+            font-size: 30px; font-weight: 900; letter-spacing: 2px; cursor: pointer;
+            background: linear-gradient(45deg, var(--gold), var(--orange));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo span { color: #fff; -webkit-text-fill-color: #fff; }
+        nav { display: flex; gap: 24px; }
+        nav button {
+            background: transparent; border: none; color: #888;
+            padding: 12px 22px; cursor: pointer; font-weight: 700;
+            transition: all 0.2s; font-size: 16px; border-radius: 6px;
+        }
+        nav button:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        nav button.active { color: #fff; border-bottom: 3px solid var(--orange); }
+
+        .header-right { display: flex; align-items: center; gap: 18px; }
+        .balance-display {
+            background: #1a1a25; border: 1px solid #2a2a35;
+            padding: 12px 22px; border-radius: 10px; font-weight: 700;
+            color: #ccc; font-size: 16px; user-select: none;
+        }
+        .balance-display .amount { color: var(--gold); }
+        .deposit-btn {
+            background: linear-gradient(135deg, var(--orange), #ff9900);
+            border: none; color: #000; padding: 12px 26px;
+            border-radius: 10px; font-weight: 800; cursor: pointer;
+            font-size: 15px; transition: all 0.2s;
+        }
+        .deposit-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,102,0,0.5); }
+        .avatar {
+            width: 48px; height: 48px; border-radius: 50%;
+            border: 2px solid var(--orange); cursor: pointer;
+            overflow: hidden; transition: all 0.2s;
+            background: linear-gradient(135deg, #2a2a35, #1a1a25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .avatar:hover { border-color: var(--gold); transform: scale(1.1); }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .main-content { display: flex; justify-content: center; padding: 0 20px; flex-grow: 1; }
+        .case-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; width: 100%; max-width: 1400px; margin: 30px 0 40px; }
+
+        .case-card {
+            background: linear-gradient(180deg, #15151f, #0d0d14);
+            border: 2px solid #2a2a35; border-radius: 12px; padding: 20px;
+            text-align: center; display: flex; flex-direction: column;
+            align-items: center; justify-content: space-between;
+            transition: all 0.3s; cursor: pointer; min-height: 280px;
+        }
+        .case-card:hover {
+            transform: translateY(-5px); border-color: var(--orange);
+            box-shadow: 0 10px 30px rgba(255,102,0,0.4);
+        }
+        .case-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; text-transform: uppercase; }
+        .case-image-container {
+            width: 100%; max-width: 250px; aspect-ratio: 1/1; margin: 0 auto 15px;
+            background: linear-gradient(135deg, #2a2a35, #1a1a25);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+        .case-image-container .img-fallback {
+            font-size: 80px; position: absolute;
+        }
+        .case-image-container img { width: 100%; height: 100%; object-fit: contain; padding: 10px; position: relative; z-index: 1; }
+        .case-price-pill {
+            background: linear-gradient(135deg, var(--orange), #ff9900);
+            color: #000; padding: 8px 20px; border-radius: 20px;
+            font-weight: 900; font-size: 14px; display: inline-block;
+        }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 100;
+            justify-content: center; align-items: center; flex-direction: column;
+            backdrop-filter: blur(8px);
+        }
+        .modal.active { display: flex; }
+        .case-menu-content {
+            background: linear-gradient(180deg, #15151f, #0d0d14);
+            padding: 30px; border-radius: 15px; width: 100%; max-width: 900px;
+            border: 2px solid var(--orange); position: relative; text-align: center;
+            box-shadow: 0 0 50px rgba(255,102,0,0.5);
+            max-height: 92vh; overflow-y: auto;
+            height: 720px;
+            display: flex; flex-direction: column;
+        }
+        .close-cross {
+            position: absolute; top: 15px; right: 20px; font-size: 32px; color: #666;
+            cursor: pointer; background: none; border: none; font-weight: bold; z-index: 10;
+            line-height: 1;
+        }
+        .close-cross:hover { color: var(--orange); }
+
+        .case-stage {
+            width: 100%; height: 340px; display: flex;
+            align-items: center; justify-content: center;
+            margin-bottom: 20px; flex-shrink: 0;
+        }
+
+        .case-menu-image-wrapper { width: 300px; height: 300px; position: relative; }
+        .case-menu-image {
+            width: 100%; height: 100%; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.3); overflow: hidden; position: relative;
+        }
+        .case-menu-image .img-fallback { font-size: 120px; position: absolute; }
+        .case-menu-image img { width: 100%; height: 100%; object-fit: contain; padding: 10px; position: relative; z-index: 1; }
+
+        #rouletteBlock {
+            display: none; width: 100%; height: 340px;
+            background: #0a0a12; border: 2px solid var(--orange);
+            border-radius: 10px; padding: 20px;
+            box-shadow: inset 0 0 30px rgba(255,102,0,0.2);
+            box-sizing: border-box; flex-direction: column; justify-content: center;
+        }
+        #rouletteBlock.active { display: flex; }
+
+        .roulette {
+            position: relative; height: 180px; width: 100%;
+            overflow: hidden; background: #0a0a12;
+            border-radius: 8px; border: 1px solid #2a2a35;
+        }
+        .roulette::before, .roulette::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 150px;
+            z-index: 2; pointer-events: none;
+        }
+        .roulette::before { left: 0; background: linear-gradient(90deg, #0a0a12 0%, rgba(10,10,18,0.9) 40%, transparent 100%); }
+        .roulette::after { right: 0; background: linear-gradient(270deg, #0a0a12 0%, rgba(10,10,18,0.9) 40%, transparent 100%); }
+
+        .pointer {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 3px; height: 100%;
+            background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 100%);
+            box-shadow: 0 0 20px var(--gold), 0 0 40px rgba(255,204,0,0.5); z-index: 3;
+        }
+        .pointer::before {
+            content: '▼'; position: absolute; top: -10px; left: 50%;
+            transform: translateX(-50%); color: var(--gold); font-size: 26px;
+            text-shadow: 0 0 15px var(--orange);
+        }
+        .pointer::after {
+            content: '▲'; position: absolute; bottom: -10px; left: 50%;
+            transform: translateX(-50%); color: var(--gold); font-size: 26px;
+            text-shadow: 0 0 15px var(--orange);
+        }
+
+        .roulette-track {
+            display: flex; position: absolute; top: 50%;
+            transform: translateY(-50%); will-change: transform;
+        }
+        .roulette-item {
+            width: 160px; height: 160px; margin: 0 5px; flex-shrink: 0;
+            background: linear-gradient(135deg, #1a1a25, #252535);
+            border: 2px solid; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .roulette-item .img-fallback { font-size: 50px; position: absolute; }
+        .roulette-item img { width: 80px; height: 60px; object-fit: contain; margin-bottom: 5px; position: relative; z-index: 1; }
+        .roulette-item .name { font-size: 12px; color: #ccc; text-align: center; padding: 0 5px; line-height: 1.1; }
+        .roulette-item .price { color: var(--gold); font-weight: 700; margin-top: 4px; font-size: 13px; }
+
+        .r-blue { border-color: var(--rarity-blue); box-shadow: 0 0 15px rgba(75,105,255,0.5); }
+        .r-purple { border-color: var(--rarity-purple); box-shadow: 0 0 15px rgba(136,71,255,0.6); }
+        .r-pink { border-color: var(--rarity-pink); box-shadow: 0 0 20px rgba(211,44,230,0.7); }
+        .r-red { border-color: var(--rarity-red); box-shadow: 0 0 20px rgba(235,75,75,0.7); }
+        .r-gold { border-color: var(--rarity-gold); box-shadow: 0 0 25px rgba(255,215,0,0.8); }
+        .r-empty { border-color: #333; box-shadow: none; }
+
+        .roulette-item.winner {
+            animation: winnerPulse 0.6s ease-in-out;
+            box-shadow: 0 0 40px currentColor, 0 0 60px currentColor; z-index: 5;
+        }
+        @keyframes winnerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .roulette-result {
+            margin-top: 15px; font-size: 16px; font-weight: bold;
+            color: var(--gold); text-align: center; min-height: 24px;
+        }
+
+        .open-options { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .mult-btn {
+            background-color: var(--gold); color: #000; border: none; padding: 14px 40px;
+            border-radius: 6px; font-weight: 900; font-size: 16px; cursor: pointer;
+            transition: 0.2s;
+        }
+        .mult-btn:hover { background-color: #e6b800; }
+
+        .case-items-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; text-align: left; color: var(--gold); }
+        .case-items-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px; background: #0a0a12; padding: 15px; border-radius: 8px;
+            border: 1px solid #333; max-height: 250px; overflow-y: auto;
+            flex-grow: 1;
+        }
+        .item-slot {
+            background: var(--panel2); border: 1px solid #444; border-radius: 6px;
+            padding: 15px 10px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative; overflow: hidden;
+        }
+        .item-slot::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: #444; }
+        .item-slot.blue::after { background: var(--rarity-blue); }
+        .item-slot.purple::after { background: var(--rarity-purple); }
+        .item-slot.pink::after { background: var(--rarity-pink); }
+        .item-slot.red::after { background: var(--rarity-red); }
+        .item-slot.gold::after { background: var(--rarity-gold); }
+        .item-slot .img-fallback { font-size: 30px; }
+        .item-slot img { width: 100%; height: 50px; object-fit: contain; margin-bottom: 5px; }
+        .item-slot .name { font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.2; height: 26px; overflow: hidden; }
+        .item-slot .price { color: var(--gold); font-weight: bold; font-size: 14px; margin-top: 5px; }
+
+        .fast-mode-container {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin: 0 auto 15px; background: #0a0a12; padding: 8px 15px; border-radius: 20px;
+            width: fit-content; border: 1px solid #333; cursor: pointer; transition: 0.2s;
+        }
+        .fast-mode-container:hover { border-color: var(--gold); }
+        .fast-mode-label { font-size: 14px; font-weight: bold; color: var(--text-dim); }
+        .toggle-switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #444; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--gold); }
+        input:checked + .slider:before { transform: translateX(22px); background-color: #000; }
+        .bolt-icon { font-size: 18px; transition: 0.3s; filter: grayscale(100%) opacity(0.5); }
+        .fast-mode-container.active .bolt-icon { filter: grayscale(0%) opacity(1); text-shadow: 0 0 10px var(--gold); }
+        .fast-mode-container.active .fast-mode-label { color: var(--gold); }
+
+        #upgradeSection {
+            display: none; width: 100%; max-width: 1800px;
+            padding: 0 40px; margin: 0 auto; flex-grow: 1;
+        }
+        .upg-top-layout {
+            display: flex; justify-content: space-between; align-items: stretch;
+            gap: 30px; margin-bottom: 30px; min-height: 450px;
+            margin-top: 20px;
+        }
+        .side-column { flex: 1; display: flex; flex-direction: column; }
+        .selected-skin-card {
+            background: var(--panel); border: 2px solid var(--gold); border-radius: 16px;
+            padding: 30px; width: 100%; height: 100%; text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px rgba(255,204,0,0.1); position: relative;
+        }
+        .selected-skin-card.blue { border-color: var(--rarity-blue); }
+        .selected-skin-card.purple { border-color: var(--rarity-purple); }
+        .selected-skin-card.pink { border-color: var(--rarity-pink); }
+        .selected-skin-card.red { border-color: var(--rarity-red); }
+        .selected-skin-card.gold { border-color: var(--rarity-gold); }
+        .selected-skin-card.placeholder { border-color: #444; border-style: dashed; color: var(--text-dim); }
+        .selected-skin-card > img {
+            width: 80%; max-width: 400px; height: 350px; object-fit: contain;
+            margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+        }
+        .selected-skin-card .name { font-size: 32px; font-weight: bold; margin-bottom: 10px; }
+        .selected-skin-card .price { font-size: 40px; color: var(--gold); font-weight: 900; }
+
+        .selected-skins-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 12px; width: 100%; margin-bottom: 15px;
+        }
+        .selected-skin-slot {
+            background: #0a0a12; border: 2px dashed #333; border-radius: 10px;
+            aspect-ratio: 1/1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative;
+            overflow: hidden; transition: 0.2s; padding: 8px;
+        }
+        .selected-skin-slot.filled { border-style: solid; cursor: pointer; }
+        .selected-skin-slot.filled:hover { transform: scale(1.03); box-shadow: 0 0 15px rgba(255,102,0,0.5); }
+        .selected-skin-slot.filled::after {
+            content: '×'; position: absolute; top: 4px; right: 6px;
+            color: var(--orange); font-size: 18px; font-weight: 900;
+            opacity: 0; transition: 0.2s;
+        }
+        .selected-skin-slot.filled:hover::after { opacity: 1; }
+        .selected-skin-slot .img-fallback { font-size: 40px; }
+        .selected-skin-slot img { width: 90%; height: 65%; object-fit: contain; margin-bottom: 4px; }
+        .selected-skin-slot .slot-name {
+            font-size: 10px; color: #ccc; text-align: center;
+            line-height: 1.1; height: 22px; overflow: hidden; width: 100%;
+        }
+        .selected-skin-slot .slot-price { color: var(--gold); font-weight: bold; font-size: 12px; }
+        .selected-skin-slot.empty .slot-emoji { font-size: 28px; opacity: 0.25; }
+        .selected-skin-slot.filled.blue { border-color: var(--rarity-blue); }
+        .selected-skin-slot.filled.purple { border-color: var(--rarity-purple); }
+        .selected-skin-slot.filled.pink { border-color: var(--rarity-pink); }
+        .selected-skin-slot.filled.red { border-color: var(--rarity-red); }
+        .selected-skin-slot.filled.gold { border-color: var(--rarity-gold); }
+
+        .selected-total {
+            font-size: 22px; font-weight: 900; color: var(--gold);
+            margin-top: 8px; text-shadow: 0 0 15px rgba(255,204,0,0.4);
+        }
+        .selected-total small {
+            display: block; font-size: 12px; color: var(--text-dim);
+            font-weight: normal; text-shadow: none; margin-top: 2px;
+        }
+        .selected-actions {
+            margin-bottom: 12px; display: flex; gap: 8px; justify-content: center;
+        }
+        .reset-selection-btn {
+            background: #333; color: #ccc; border: 1px solid #444;
+            padding: 6px 14px; border-radius: 6px; font-size: 12px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .reset-selection-btn:hover { background: #444; color: #fff; }
+
+        .center-column {
+            width: 400px; flex-shrink: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; background: var(--panel);
+            padding: 60px 30px 30px; border-radius: 16px;
+            border: 1px solid #333; position: relative;
+        }
+        .wheel-container {
+            position: relative; width: 300px; height: 300px; margin-bottom: 20px;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 50%; border: 6px solid #000;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.8);
+            background: #2a2a2a; overflow: hidden;
+        }
+        .wheel-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #2a2a2a; transition: background 0.3s ease;
+        }
+        .wheel-center-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 48px; font-weight: 900; color: #fff;
+            text-shadow: 0 0 15px rgba(0,0,0,0.8), 0 2px 5px rgba(0,0,0,1);
+            z-index: 15; pointer-events: none;
+        }
+        .wheel-arrow-wrapper {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; transform: rotate(0deg);
+            transition: transform 8s cubic-bezier(0.1, 0.8, 0.1, 1);
+            display: flex; justify-content: center; align-items: flex-end; z-index: 10;
+        }
+        .wheel-arrow {
+            width: 0; height: 0;
+            border-left: 15px solid transparent; border-right: 15px solid transparent;
+            border-bottom: 25px solid #fff; margin-bottom: 5px;
+            filter: drop-shadow(0 0 5px #000);
+        }
+        .upg-info { text-align: center; width: 100%; margin-top: auto; }
+        .upg-start-btn {
+            background: linear-gradient(135deg, var(--orange), var(--gold)); color: black; border: none;
+            padding: 15px 50px; border-radius: 8px; font-weight: 900; font-size: 20px;
+            cursor: pointer; transition: 0.2s; text-transform: uppercase;
+            width: 100%; max-width: 300px;
+        }
+        .upg-start-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 30px rgba(255,150,0,0.9); }
+        .upg-start-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+        .upg-result-message {
+            margin-top: 20px; font-size: 18px; font-weight: bold;
+            text-align: center; padding: 12px; border-radius: 8px; display: none;
+        }
+        .upg-result-message.win { color: var(--green); background: rgba(76,175,80,0.1); border: 1px solid var(--green); }
+        .upg-result-message.lose { color: var(--red); background: rgba(244,67,54,0.1); border: 1px solid var(--red); }
+
+        .upg-bottom { display: flex; gap: 20px; margin-bottom: 30px; }
+        .upgrade-panel {
+            background: var(--panel); border-radius: 16px; padding: 20px; flex: 1;
+            border: 1px solid #333; height: 300px; display: flex; flex-direction: column;
+        }
+        .upgrade-panel h3 { font-size: 18px; margin-bottom: 15px; text-align: center; color: var(--gold); }
+        .upgrade-list {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px; overflow-y: auto; padding-right: 5px; flex-grow: 1; align-content: start;
+        }
+        .upg-slot {
+            background: #0a0a12; border: 1px solid #333; border-radius: 8px; padding: 10px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s; position: relative;
+        }
+        .upg-slot:hover { border-color: var(--gold); transform: scale(1.02); }
+        .upg-slot.selected { border-color: var(--gold); background: rgba(255,204,0,0.1); box-shadow: 0 0 10px rgba(255,204,0,0.2); }
+        .upg-slot .img-fallback { font-size: 30px; }
+        .upg-slot img { width: 80px; height: 60px; object-fit: contain; margin-bottom: 5px; }
+        .upg-slot .name { font-size: 11px; text-align: center; height: 26px; overflow: hidden; margin-bottom: 5px; }
+        .upg-slot .price { color: var(--gold); font-weight: bold; font-size: 13px; }
+
+        .filter-buttons { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filter-btn {
+            background: #0a0a12; color: var(--text-dim); border: 1px solid #333;
+            padding: 8px 16px; border-radius: 6px; font-weight: bold; font-size: 14px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .filter-btn:hover { border-color: var(--gold); color: white; }
+        .filter-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+        .profile-modal {
+            display: none; position: fixed; top: 76px; left: 0; width: 100%;
+            height: calc(100% - 76px); background: rgba(0,0,0,0.98);
+            z-index: 400; align-items: flex-start; justify-content: center;
+            backdrop-filter: blur(10px); overflow-y: auto;
+        }
+        .profile-modal.active { display: flex; }
+        .profile-modal-content {
+            background: linear-gradient(180deg, #1a1a2e, #0d0d14);
+            border: none; border-radius: 0; padding: 30px;
+            width: 100%; min-height: 100%; overflow-y: auto; position: relative;
+        }
+        .profile-header {
+            display: flex; align-items: center; gap: 30px;
+            margin-bottom: 25px; padding: 25px 30px;
+            background: linear-gradient(135deg, #2a2a35, #1a1a25);
+            border-radius: 14px; width: 100%;
+        }
+        .profile-avatar {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 4px solid var(--orange); overflow: hidden; flex-shrink: 0;
+            box-shadow: 0 0 30px rgba(255,102,0,0.4);
+            background: linear-gradient(135deg, #2a2a35, #1a1a25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 50px;
+        }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-info { flex: 1; }
+        .profile-info h3 { font-size: 32px; margin-bottom: 6px; }
+        .profile-info .profile-id { color: #888; font-size: 15px; margin-bottom: 15px; }
+        .profile-stats { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .profile-stat {
+            background: #1a1a25; padding: 12px 22px; border-radius: 10px;
+            text-align: center; min-width: 110px; border: 1px solid #2a2a35;
+        }
+        .profile-stat .stat-value { font-size: 26px; font-weight: 800; color: var(--gold); }
+        .profile-stat .stat-label { font-size: 13px; color: #888; margin-top: 2px; }
+
+        .rank-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 10px 22px; border-radius: 12px; font-weight: 900; font-size: 18px;
+            margin-top: 12px; border: 2px solid;
+            background: rgba(0,0,0,0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .rank-badge.bronze { color: var(--bronze); border-color: var(--bronze); text-shadow: 0 0 15px rgba(205,127,50,0.6); box-shadow: 0 0 20px rgba(205,127,50,0.3); }
+        .rank-badge.silver { color: var(--silver); border-color: var(--silver); text-shadow: 0 0 15px rgba(192,192,192,0.6); box-shadow: 0 0 20px rgba(192,192,192,0.3); }
+        .rank-badge.gold { color: var(--gold); border-color: var(--gold); text-shadow: 0 0 15px rgba(255,204,0,0.6); box-shadow: 0 0 20px rgba(255,204,0,0.3); }
+        .rank-badge.platinum { color: var(--platinum); border-color: var(--platinum); text-shadow: 0 0 15px rgba(229,228,226,0.7); box-shadow: 0 0 20px rgba(229,228,226,0.4); }
+        .rank-badge.diamond { color: var(--diamond); border-color: var(--diamond); text-shadow: 0 0 20px rgba(185,242,255,0.9); box-shadow: 0 0 25px rgba(185,242,255,0.5); }
+
+        .profile-xp { margin-top: 10px; max-width: 100%; }
+        .profile-xp .xp-text { font-size: 13px; color: #888; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .profile-xp .xp-bar { height: 10px; background: #1a1a25; border-radius: 5px; overflow: hidden; }
+        .profile-xp .xp-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--gold)); width: 0%; transition: width 0.4s; }
+
+        .profile-actions { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .profile-actions button {
+            background: #1a1a25; border: 1px solid #2a2a35; color: #ccc;
+            padding: 10px 18px; border-radius: 8px; cursor: pointer;
+            font-size: 14px; transition: all 0.2s;
+        }
+        .profile-actions button:hover { background: #252535; color: #fff; }
+        .profile-tabs {
+            display: flex; gap: 10px; margin-bottom: 20px;
+            border-bottom: 1px solid #2a2a35; padding-bottom: 10px; flex-wrap: wrap;
+        }
+        .profile-tab {
+            background: transparent; border: none; color: #888;
+            padding: 10px 20px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .profile-tab.active { color: #fff; border-bottom: 2px solid var(--orange); }
+        .profile-content { min-height: 200px; }
+
+        .settings-panel {
+            display: none; background: #0a0a12; border: 1px solid #2a2a35;
+            border-radius: 12px; padding: 20px; margin-bottom: 20px;
+        }
+        .settings-panel.active { display: block; }
+        .settings-panel h4 { color: var(--gold); margin-bottom: 15px; font-size: 16px; }
+        .settings-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 15px; padding: 12px 0; border-bottom: 1px solid #1a1a25;
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-row label { font-size: 14px; color: #ccc; }
+        .settings-row .settings-value {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .settings-row input[type="range"] {
+            width: 160px; accent-color: var(--orange);
+        }
+        .settings-row .range-value {
+            color: var(--gold); font-weight: 900; font-size: 16px;
+            min-width: 50px; text-align: right;
+        }
+
+        .sellable-item { position: relative; transition: 0.2s; }
+        .sellable-item .sell-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 8px; opacity: 0; transition: opacity 0.2s;
+            border-radius: 8px; pointer-events: none;
+        }
+        .sellable-item:hover .sell-overlay { opacity: 1; pointer-events: auto; }
+        .sell-btn {
+            background: linear-gradient(135deg, var(--green), #66bb6a);
+            color: #000; border: none; padding: 8px 14px;
+            border-radius: 6px; font-weight: 900; font-size: 13px;
+            cursor: pointer; transition: 0.2s; white-space: nowrap;
+        }
+        .sell-btn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(76,175,80,0.8); }
+        .sell-overlay .price-tag { color: var(--gold); font-weight: 900; font-size: 15px; }
+
+        /* ===== САПЁР ===== */
+        #minesSection {
+            display: none; width: 100%; max-width: 1100px;
+            padding: 30px 20px; margin: 0 auto; flex-grow: 1;
+        }
+        .mines-layout-vertical {
+            display: flex; flex-direction: column; align-items: center; gap: 25px;
+        }
+        
+        .mines-field-wrap {
+            display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%;
+        }
+        .mines-multiplier {
+            text-align: center; font-size: 52px; font-weight: 900;
+            color: var(--green); margin: 0 0 10px;
+            text-shadow: 0 0 30px rgba(76, 204, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        .mines-multiplier div { 
+            font-size: 14px; color: var(--text-dim); font-weight: 400; margin-top: 6px; text-shadow: none; 
+        }
+        .mines-field {
+            display: grid; grid-template-columns: repeat(5, 85px); gap: 14px;
+            background: linear-gradient(180deg, #12121c, #0a0a12);
+            padding: 25px; border-radius: 24px;
+            border: 2px solid rgba(255, 102, 0, 0.3);
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.1), inset 0 0 30px rgba(0,0,0,0.6);
+        }
+        .mines-cell {
+            width: 85px; height: 85px; border-radius: 16px;
+            background: linear-gradient(145deg, #1e1e2e, #151520);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 34px; cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none; position: relative; overflow: hidden;
+        }
+        .mines-cell::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.1), transparent);
+            opacity: 0; transition: 0.2s;
+        }
+        .mines-cell:hover:not(.opened):not(.disabled) {
+            border-color: var(--gold);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 204, 0, 0.25);
+        }
+        .mines-cell:hover:not(.opened):not(.disabled)::before { opacity: 1; }
+        .mines-cell.opened {
+            background: linear-gradient(145deg, #1a2a1a, #0f1f0f);
+            border-color: var(--green);
+            box-shadow: 0 0 25px rgba(76, 175, 80, 0.4);
+            animation: cellReveal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .mines-cell.mine {
+            background: linear-gradient(145deg, #2a1a1a, #1f0f0f);
+            border-color: var(--red);
+            box-shadow: 0 0 25px rgba(244, 67, 54, 0.5);
+            animation: cellShake 0.5s ease-in-out;
+        }
+        .mines-cell.disabled { cursor: not-allowed; opacity: 0.5; filter: grayscale(0.5); }
+
+        @keyframes cellReveal {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes cellShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .mines-controls-panel {
+            width: 100%;
+            max-width: 531px;
+            background: linear-gradient(180deg, var(--panel) 0%, #0f0f18 100%);
+            border: 1px solid rgba(255, 204, 0, 0.15);
+            border-radius: 20px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            align-items: start;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            margin: 0 auto;
+        }
+        .mines-inputs-group { display: flex; flex-direction: column; gap: 12px; }
+        .mines-actions-group { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
+        .mines-stats { grid-column: 1 / -1; }
+        
+        .mines-input-group label {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--text-dim);
+            margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .mines-input {
+            width: 100%; padding: 14px; border-radius: 12px;
+            border: 1px solid #333; background: #0a0a12;
+            color: white; font-size: 16px; font-weight: bold; outline: none;
+            transition: all 0.3s ease;
+        }
+        .mines-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.15);
+        }
+        .mines-start-btn, .mines-take-btn {
+            width: 100%; padding: 16px; border-radius: 12px;
+            border: none; font-weight: 900; font-size: 16px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden;
+        }
+        .mines-start-btn {
+            background: linear-gradient(135deg, var(--orange), var(--gold));
+            color: #000;
+        }
+        .mines-start-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 102, 0, 0.5);
+        }
+        .mines-take-btn {
+            background: linear-gradient(135deg, var(--green), #66bb6a);
+            color: #000;
+        }
+        .mines-take-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.5);
+        }
+        .mines-message {
+            text-align: center; font-size: 14px; font-weight: 700;
+            padding: 12px; border-radius: 10px; margin-top: 5px; display: none;
+            animation: fadeInMsg 0.3s ease;
+        }
+        .mines-message.win { color: var(--green); background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.3); }
+        .mines-message.lose { color: var(--red); background: rgba(244,67,54,0.1); border: 1px solid rgba(244,67,54,0.3); }
+        @keyframes fadeInMsg { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .mines-stats {
+            background: rgba(10, 10, 18, 0.6);
+            padding: 15px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .mines-stat-row {
+            display: flex; flex-direction: column; align-items: flex-start;
+            padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px;
+        }
+        .mines-stat-row span:first-child {
+            font-size: 11px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px;
+        }
+        .mines-stat-row span:last-child {
+            color: var(--gold); font-weight: 900; font-size: 16px;
+        }
+        .mines-potential-row {
+            grid-column: 1 / -1;
+            flex-direction: row !important; justify-content: space-between; align-items: center;
+            background: rgba(255, 204, 0, 0.05) !important;
+            border: 1px solid rgba(255, 204, 0, 0.2) !important;
+            border-radius: 10px !important; padding: 12px 15px !important; margin-top: 5px !important;
+        }
+        .mines-potential-row span:last-child { font-size: 18px !important; }
+
+        .payment-methods {
+            display: flex; gap: 12px; margin-bottom: 20px;
+        }
+        .payment-method {
+            flex: 1; background: #0a0a12; border: 2px solid #333; border-radius: 12px;
+            padding: 15px; cursor: pointer; text-align: center; transition: 0.2s;
+        }
+        .payment-method:hover { border-color: var(--gold); }
+        .payment-method.active { 
+            border-color: var(--orange); 
+            background: rgba(255, 102, 0, 0.1); 
+            box-shadow: 0 0 15px rgba(255, 102, 0, 0.2);
+        }
+        .payment-method .icon { font-size: 28px; margin-bottom: 6px; }
+        .payment-method .name { font-size: 14px; font-weight: 700; color: #fff; }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 1200px) {
+            .upg-top-layout { flex-wrap: wrap; }
+            .side-column { width: 100%; height: auto; min-height: 300px; flex: none; }
+            .center-column { width: 100%; max-width: 500px; margin: 20px auto; padding: 60px 20px 20px; }
+            .selected-skin-card > img { height: 150px; }
+        }
+        @media (max-width: 1024px) {
+            .upg-bottom { flex-direction: column; }
+            .case-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            header { padding: 14px 20px; min-height: 68px; }
+            .header-left { gap: 20px; }
+            .logo { font-size: 24px; letter-spacing: 1px; }
+            nav button { padding: 10px 14px; font-size: 14px; }
+            .balance-display { padding: 10px 14px; font-size: 14px; }
+            .avatar { width: 42px; height: 42px; font-size: 20px; }
+            
+            .mines-field { grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 18px; width: 100%; max-width: 450px; }
+            .mines-cell { width: 100%; height: 70px; font-size: 28px; border-radius: 12px; }
+            .mines-controls-panel { max-width: 100%; padding: 18px; }
+            .mines-multiplier { font-size: 44px; }
+            #minesSection { padding: 20px 15px; }
+            
+            .case-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            .case-card { min-height: 220px; padding: 15px; }
+            .case-title { font-size: 14px; }
+            
+            .case-menu-content { height: auto; min-height: 600px; padding: 20px; }
+            .case-stage { height: auto; min-height: 280px; }
+            .roulette-item { width: 130px; height: 130px; margin: 0 4px; }
+            .roulette-item img { width: 65px; height: 50px; }
+            .roulette { height: 150px; }
+            .roulette::before, .roulette::after { width: 80px; }
+            
+            .profile-avatar { width: 90px; height: 90px; font-size: 40px; }
+            .profile-info h3 { font-size: 24px; }
+            .profile-header { padding: 20px; gap: 20px; flex-direction: column; text-align: center; }
+            .profile-stats { justify-content: center; }
+            .profile-modal { top: 68px; height: calc(100% - 68px); }
+
+            .upg-top-layout { flex-direction: column; gap: 20px; min-height: auto; }
+            .side-column { min-height: auto; }
+            .center-column { width: 100%; max-width: 400px; padding: 30px 20px; order: -1; }
+            .wheel-container { width: 260px; height: 260px; margin-bottom: 15px; }
+            .wheel-center-text { font-size: 42px; }
+            .upg-start-btn { max-width: 100%; padding: 16px; font-size: 18px; }
+            .selected-skin-card { padding: 20px; min-height: 200px; }
+            .selected-skin-card > img { height: 120px; }
+            .selected-skin-card .name { font-size: 20px; }
+            .selected-skin-card .price { font-size: 28px; }
+            .upg-bottom { flex-direction: column; gap: 15px; }
+            .upgrade-panel { height: auto; min-height: 250px; }
+        }
+        @media (max-width: 480px) {
+            header { padding: 10px 12px; min-height: 60px; flex-wrap: wrap; gap: 10px; }
+            .header-left { gap: 12px; width: 100%; justify-content: space-between; }
+            .header-right { width: 100%; justify-content: space-between; gap: 8px; }
+            .logo { font-size: 20px; }
+            nav button { padding: 8px 10px; font-size: 13px; }
+            .balance-display { padding: 8px 10px; font-size: 12px; }
+            .avatar { width: 36px; height: 36px; font-size: 18px; }
+            
+            .mines-field { gap: 6px; padding: 12px; }
+            .mines-cell { height: 60px; font-size: 24px; border-radius: 10px; }
+            .mines-controls-panel { padding: 15px; gap: 12px; }
+            .mines-input { padding: 12px; font-size: 14px; }
+            .mines-start-btn, .mines-take-btn { padding: 14px; font-size: 14px; }
+            .mines-multiplier { font-size: 38px; }
+            .mines-stat-row span:last-child { font-size: 14px; }
+            
+            .case-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .case-card { min-height: 200px; padding: 12px; }
+            .case-image-container { max-width: 180px; }
+            .case-price-pill { padding: 6px 14px; font-size: 12px; }
+            
+            .roulette-item { width: 110px; height: 110px; margin: 0 3px; }
+            .roulette-item img { width: 55px; height: 40px; }
+            .roulette-item .name { font-size: 10px; }
+            .roulette-item .price { font-size: 11px; }
+            
+            .case-menu-content { padding: 15px; }
+            #menuTitle { font-size: 20px !important; }
+            .case-items-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+            .item-slot { padding: 10px 6px; }
+            .item-slot img { height: 40px; }
+            .item-slot .name { font-size: 10px; }
+            .item-slot .price { font-size: 12px; }
+            
+            .upg-start-btn { padding: 14px; font-size: 16px; }
+            .wheel-container { width: 220px; height: 220px; }
+            .wheel-center-text { font-size: 36px; }
+            
+            .profile-avatar { width: 80px; height: 80px; font-size: 36px; }
+            .profile-info h3 { font-size: 22px; }
+            .profile-stat { padding: 10px 14px; min-width: 90px; }
+            .profile-stat .stat-value { font-size: 22px; }
+            .rank-badge { font-size: 14px; padding: 8px 16px; }
+
+            .selected-skin-card { padding: 15px; min-height: 180px; }
+            .selected-skin-card > img { height: 100px; }
+            .selected-skin-card .name { font-size: 18px; }
+            .selected-skin-card .price { font-size: 24px; }
+        }
+        @media (max-width: 360px) {
+            .case-grid { grid-template-columns: 1fr; }
+            .mines-cell { height: 55px; font-size: 22px; }
+            .payment-methods { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div class="logo" onclick="switchTab('cases')">SCHOOL<span> DROP</span></div>
+        <nav>
+            <button class="tab-btn active" data-tab="cases" onclick="switchTab('cases')">Кейсы</button>
+            <button class="tab-btn" data-tab="upgrade" onclick="switchTab('upgrade')">Апгрейд</button>
+            <button class="tab-btn" data-tab="mines" onclick="switchTab('mines')">Сапёр</button>
+        </nav>
+    </div>
+    <div class="header-right">
+        <div class="balance-display">
+            Баланс: <span class="amount" id="balanceDisplay">0.00</span> руб.
+        </div>
+        <button class="deposit-btn" onclick="openWalletModal()">ДЕПОЗИТ +</button>
+        <div class="avatar" onclick="openProfile()">👤</div>
+    </div>
+</header>
+
+<div class="main-content" id="casesSection">
+    <div class="case-grid" id="caseGrid"></div>
+</div>
+
+<div id="upgradeSection">
+    <div class="upg-top-layout">
+        <div class="side-column">
+            <div class="selected-actions" id="selectedActions" style="display:none;">
+                <button class="reset-selection-btn" onclick="resetSelection()">✕ Сбросить выбор</button>
+            </div>
+            <div class="selected-skin-card placeholder" id="leftSkinCard" style="padding: 20px;"></div>
+        </div>
+        <div class="center-column">
+            <div class="wheel-container">
+                <div class="wheel-bg" id="fortuneWheel"></div>
+                <div class="wheel-center-text" id="wheelCenterText">0%</div>
+                <div class="wheel-arrow-wrapper" id="wheelArrowWrapper">
+                    <div class="wheel-arrow"></div>
+                </div>
+            </div>
+            <div class="upg-info">
+                <button class="upg-start-btn" id="upgStartBtn" onclick="startUpgrade()" disabled>Крутить</button>
+                <div class="upg-result-message" id="upgResultMessage"></div>
+            </div>
+        </div>
+        <div class="side-column">
+            <div class="selected-skin-card placeholder" id="rightSkinCard">
+                <div style="font-size: 60px; margin-bottom: 20px;">🎯</div>
+                <div style="font-size: 24px;">Выберите желаемый скин</div>
+            </div>
+        </div>
+    </div>
+    <div class="upg-bottom">
+        <div class="upgrade-panel">
+            <h3>Ваш инвентарь</h3>
+            <div class="upgrade-list" id="myInventoryList"></div>
+        </div>
+        <div class="upgrade-panel">
+            <h3>Желаемый скин</h3>
+            <div class="filter-buttons" id="filterButtons">
+                <button class="filter-btn active" onclick="filterTargets(null)">Все</button>
+                <button class="filter-btn" onclick="filterTargets(75)">75%</button>
+                <button class="filter-btn" onclick="filterTargets(50)">50%</button>
+                <button class="filter-btn" onclick="filterTargets(25)">25%</button>
+                <button class="filter-btn" onclick="filterTargets('x3')">x3</button>
+                <button class="filter-btn" onclick="filterTargets('x5')">x5</button>
+                <button class="filter-btn" onclick="filterTargets('x10')">x10</button>
+            </div>
+            <div class="upgrade-list" id="targetInventoryList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== САПЁР ===== -->
+<div id="minesSection">
+    <div class="mines-layout-vertical">
+        <div class="mines-field-wrap">
+            <div class="mines-multiplier" id="minesMultiplier" style="display:none;">x1.00</div>
+            <div class="mines-field" id="minesField"></div>
+        </div>
+        
+        <div class="mines-controls-panel">
+            <div class="mines-inputs-group">
+                <div class="mines-input-group">
+                    <label>💵 Ставка (от 0.01 ₽)</label>
+                    <input type="number" id="minesBet" class="mines-input" placeholder="0.01" min="0.01" step="0.01" value="10" oninput="updateMinesPreview()">
+                </div>
+                <div class="mines-input-group">
+                    <label>💣 Количество мин (3–24)</label>
+                    <input type="number" id="minesCount" class="mines-input" placeholder="3" min="3" max="24" value="5" oninput="updateMinesPreview()">
+                </div>
+            </div>
+
+            <div class="mines-actions-group">
+                <button class="mines-start-btn" id="minesStartBtn" onclick="startMines()">Начать игру</button>
+                <button class="mines-take-btn" id="minesTakeBtn" onclick="takeMinesMoney()" style="display:none;">💰 Забрать</button>
+                <div class="mines-message" id="minesMessage"></div>
+            </div>
+
+            <div class="mines-stats" id="minesStats" style="display:none;">
+                <div class="mines-stat-row"><span>Ставка</span><span id="minesStatBet">0 ₽</span></div>
+                <div class="mines-stat-row"><span>Открыто</span><span id="minesStatOpened">0</span></div>
+                <div class="mines-stat-row"><span>Мин</span><span id="minesStatMines">0</span></div>
+                <div class="mines-stat-row"><span>След. множитель</span><span id="minesStatNext">—</span></div>
+                <div class="mines-stat-row mines-potential-row" id="minesPotentialRow" style="display:none;">
+                    <span style="color: var(--text-dim); text-transform: uppercase; font-size: 11px; margin: 0;">Потенциальный выигрыш</span>
+                    <span id="minesPotential" style="color: var(--gold); font-weight: 900; font-size: 18px; margin: 0;">0 ₽</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="caseMenuModal">
+    <div class="case-menu-content">
+        <button class="close-cross" onclick="closeMenu()">×</button>
+        <h2 id="menuTitle" class="case-title" style="font-size: 24px; color: var(--gold); letter-spacing: 2px;">Мусорка</h2>
+
+        <div class="case-stage">
+            <div class="case-menu-image-wrapper" id="caseImageWrapper">
+                <div class="case-menu-image">
+                    <span class="img-fallback">📦</span>
+                    <img src="" id="menuCaseImg" alt="Кейс">
+                </div>
+            </div>
+
+            <div id="rouletteBlock">
+                <div class="roulette">
+                    <div class="pointer"></div>
+                    <div class="roulette-track" id="rouletteTrack"></div>
+                </div>
+                <div class="roulette-result" id="rouletteResult" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div id="menuControls">
+            <div class="fast-mode-container" id="fastModeContainer" onclick="toggleFastMode()">
+                <span class="bolt-icon">⚡</span>
+                <span class="fast-mode-label">Быстрый режим</span>
+                <label class="toggle-switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="fastModeToggle" onchange="toggleFastMode()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="open-options" id="multiplierButtons">
+                <button class="mult-btn" onclick="openCase(1)">Открыть кейс</button>
+            </div>
+
+            <div class="case-items-title">Содержимое кейса:</div>
+            <div class="case-items-grid" id="caseItemsList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- МЕНЮ ПОПОЛНЕНИЯ -->
+<div class="modal" id="walletModal">
+    <div style="background: linear-gradient(180deg, #15151f, #0d0d14); padding: 30px; border-radius: 20px; width: 100%; max-width: 450px; border: 2px solid var(--orange); position: relative; text-align: center; box-shadow: 0 0 50px rgba(255,102,0,0.3);">
+        <button class="close-cross" onclick="closeWalletModal()">×</button>
+        <div style="font-size: 24px; font-weight: 900; color: var(--gold); margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px;">Пополнение</div>
+        
+        <div class="payment-methods">
+            <div class="payment-method active" onclick="selectPayment('sbp', this)">
+                <div class="icon">🏦</div>
+                <div class="name">СБП</div>
+            </div>
+            <div class="payment-method" onclick="selectPayment('stars', this)">
+                <div class="icon">⭐</div>
+                <div class="name">Telegram Stars</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: left;">
+            <label style="display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 8px; margin-left: 5px; font-weight: 600;">Сумма (мин. 10 ₽)</label>
+            <input type="number" id="depositInput" placeholder="100" min="10" style="width: 100%; padding: 16px; border-radius: 12px; border: 1px solid #333; background: #0a0a12; color: white; font-size: 18px; font-weight: bold; outline: none; transition: 0.3s;">
+        </div>
+        
+        <button onclick="depositMoney()" style="background: linear-gradient(135deg, var(--orange), var(--gold)); color: #000; border: none; padding: 16px; width: 100%; border-radius: 12px; font-weight: 900; font-size: 16px; cursor: pointer; text-transform: uppercase; margin-bottom: 20px; transition: 0.2s; letter-spacing: 1px;">Пополнить баланс</button>
+        
+        <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #2a2a35; padding-top: 20px;">
+            <input type="text" id="promoInput" placeholder="ПРОМОКОД" oninput="this.value = this.value.toUpperCase(); checkPromoColor()" style="flex-grow: 1; padding: 14px; border-radius: 10px; border: 1px solid #333; background: #0a0a12; color: white; font-size: 14px; font-weight: 700; outline: none; letter-spacing: 1px; text-transform: uppercase;">
+            <button id="promoCheckBtn" onclick="applyPromo()" style="background: #333; color: #888; border: none; width: 48px; height: 48px; border-radius: 10px; font-weight: bold; font-size: 20px; cursor: pointer; transition: 0.3s;">✓</button>
+        </div>
+        <div id="promoMessage" style="margin-top: 15px; font-weight: bold; font-size: 14px; min-height: 20px;"></div>
+    </div>
+</div>
+
+<div class="profile-modal" id="profileModal">
+    <div class="profile-modal-content">
+        <button class="close-cross" onclick="closeProfile()" style="position:absolute; top:20px; right:25px; font-size:36px; color:#666; cursor:pointer; background:none; border:none; font-weight:bold; z-index:10;">×</button>
+        <div class="profile-header">
+            <div class="profile-avatar">👤</div>
+            <div class="profile-info">
+                <h3>m1nousuke</h3>
+                <div class="profile-id">#306906</div>
+                <div class="profile-stats">
+                    <div class="profile-stat"><div class="stat-value" id="profileCases">0</div><div class="stat-label">Кейсы</div></div>
+                    <div class="profile-stat"><div class="stat-value" id="profileUpgrades">0</div><div class="stat-label">Апгрейды</div></div>
+                    <div class="profile-stat"><div class="stat-value">0</div><div class="stat-label">Контракты</div></div>
+                </div>
+                <div class="rank-badge bronze" id="profileRank">🥉 БРОНЗА</div>
+                <div class="profile-xp">
+                    <div class="xp-text">
+                        <span>Всего задепозено: <span id="profileTotalDeposit" style="color: var(--gold); font-weight: 700;">0</span> руб.</span>
+                        <span id="profileNextRankText"></span>
+                    </div>
+                    <div class="xp-bar"><div class="xp-fill" id="profileXpFill"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <button onclick="toggleSettings()">⚙️ Настройки</button>
+        </div>
+        <div class="settings-panel" id="settingsPanel">
+            <h4>⚙️ Настройки</h4>
+            <div class="settings-row">
+                <label>Длительность анимации апгрейда</label>
+                <div class="settings-value">
+                    <input type="range" id="upgradeDurationSlider" min="1" max="90" step="1" value="8"
+                           oninput="updateUpgradeDuration(this.value)">
+                    <span class="range-value" id="upgradeDurationValue">8 сек</span>
+                </div>
+            </div>
+        </div>
+        <div class="profile-tabs">
+            <button class="profile-tab active" data-profile-tab="skins">🔫 Скины</button>
+            <button class="profile-tab" data-profile-tab="upgrades">⚡ Апгрейды</button>
+            <button class="profile-tab" data-profile-tab="contracts">📄 Контракты</button>
+            <button class="profile-tab" data-profile-tab="casebattles">⚔️ Кейс-Батлы</button>
+            <button class="profile-tab" data-profile-tab="authorcases">📦 Кейсы автора</button>
+        </div>
+        <div class="profile-content">
+            <div class="upgrade-list" id="profileInventory" style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));">
+                <div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:#666;">
+                    <div style="font-size:60px;margin-bottom:15px;">🕳️</div>
+                    <h3>Инвентарь пуст</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentBalance = 0;
+    let totalDeposited = 0;
+    let selectedCase = null;
+    let inventory = [];
+    let isFastMode = false;
+    let currentFilter = null;
+    let isUpgradeInProgress = false;
+    let isSpinning = false;
+    let casesOpened = 0;
+    let upgradesDone = 0;
+    let activeUpgradeTimeout = null;
+    let upgradeDuration = 8;
+    let selectedPaymentMethod = 'sbp';
+
+    let minesActive = false;
+    let minesBet = 0;
+    let minesCount = 5;
+    let minesOpened = [];
+    let minesMinePositions = [];
+    let minesCurrentMultiplier = 1;
+    let minesCurrentWin = 0;
+
+    const MINES_GRID = 25;
+
+    const nishetaItems = [
+        { name: "Tec-9 | Уж-9", price: 3, rarity: "blue", chance: 30.0, emoji: "🔫" },
+        { name: "FAMAS | Серый призрак", price: 3, rarity: "blue", chance: 30.0, emoji: "🔫" },
+        { name: "R8 | Пустынный окрас", price: 7, rarity: "purple", chance: 11.333, emoji: "🔫" },
+        { name: "MP5-SD | Ликвидация", price: 7, rarity: "purple", chance: 11.333, emoji: "🔫" },
+        { name: "MAG-7 | Бессонница", price: 7, rarity: "purple", chance: 11.334, emoji: "🔫" },
+        { name: "MAC-10 | Арабесковая мозаика", price: 22, rarity: "pink", chance: 4.5, emoji: "🔫" },
+        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.5, emoji: "🔫" }
+    ];
+
+    const schoolItems = [];
+
+    const onePercentItems = [
+        { name: "AK-47 | Зимняя зелень", price: 60, rarity: "red", chance: 1.0, emoji: "🔫" },
+        { name: "Ничего", price: 0, rarity: "empty", chance: 99.0, emoji: "❌", text: "ПУСТО" }
+    ];
+
+    const cases = [];
+    for (let i = 1; i <= 5; i++) {
+        cases.push({ id: i, name: "Мусорка", price: 5, items: nishetaItems, emoji: "🗑️" });
+    }
+    for (let i = 6; i <= 10; i++) {
+        cases.push({ id: i, name: "1%", price: 1, items: onePercentItems, emoji: "🎲" });
+    }
+
+    const allSkins = [...nishetaItems];
+
+    function getRarityClass(r) {
+        return { blue: 'r-blue', purple: 'r-purple', pink: 'r-pink', red: 'r-red', gold: 'r-gold', empty: 'r-empty' }[r] || '';
+    }
+
+    function updateBalanceUI() {
+        document.getElementById('balanceDisplay').innerText = currentBalance.toFixed(2);
+    }
+
+    function getRank(total) {
+        if (total <= 499) return { name: 'БРОНЗА', emoji: '🥉', cls: 'bronze' };
+        if (total <= 1999) return { name: 'СЕРЕБРО', emoji: '🥈', cls: 'silver' };
+        if (total <= 3499) return { name: 'ЗОЛОТО', emoji: '🥇', cls: 'gold' };
+        if (total <= 4999) return { name: 'ПЛАТИНА', emoji: '💎', cls: 'platinum' };
+        return { name: 'БРИЛЛИАНТ', emoji: '💠', cls: 'diamond' };
+    }
+
+    function updateProfileRank() {
+        const rank = getRank(totalDeposited);
+        const badge = document.getElementById('profileRank');
+        badge.className = `rank-badge ${rank.cls}`;
+        badge.innerHTML = `${rank.emoji} ${rank.name}`;
+        document.getElementById('profileTotalDeposit').innerText = totalDeposited.toFixed(0);
+
+        let nextRank = null, prevMax = 0;
+        if (totalDeposited <= 499) { nextRank = { name: 'СЕРЕБРО', max: 500 }; prevMax = 0; }
+        else if (totalDeposited <= 1999) { nextRank = { name: 'ЗОЛОТО', max: 2000 }; prevMax = 500; }
+        else if (totalDeposited <= 3499) { nextRank = { name: 'ПЛАТИНА', max: 3500 }; prevMax = 2000; }
+        else if (totalDeposited <= 4999) { nextRank = { name: 'БРИЛЛИАНТ', max: 5000 }; prevMax = 3500; }
+        else { nextRank = null; prevMax = 5000; }
+
+        const fill = document.getElementById('profileXpFill');
+        const nextText = document.getElementById('profileNextRankText');
+        if (nextRank) {
+            const progress = Math.min(100, ((totalDeposited - prevMax) / (nextRank.max - prevMax)) * 100);
+            fill.style.width = `${progress}%`;
+            nextText.innerText = `До ${nextRank.name}: ${(nextRank.max - totalDeposited).toFixed(0)} руб.`;
+        } else {
+            fill.style.width = '100%';
+            nextText.innerText = 'Максимальный ранг!';
+        }
+    }
+
+    const grid = document.getElementById('caseGrid');
+    cases.forEach((c) => {
+        const card = document.createElement('div');
+        card.className = 'case-card';
+        card.onclick = () => showCaseMenu(c);
+        card.innerHTML = `
+            <div class="case-title">${c.name}</div>
+            <div class="case-image-container">
+                <span class="img-fallback">${c.emoji}</span>
+            </div>
+            <div class="case-price-pill">${c.price} руб.</div>
+        `;
+        grid.appendChild(card);
+    });
+
+    function showCaseMenu(caseData) {
+        selectedCase = caseData;
+        isSpinning = false;
+        document.getElementById('menuTitle').innerText = caseData.name;
+        document.getElementById('caseImageWrapper').style.display = 'flex';
+        document.getElementById('rouletteBlock').classList.remove('active');
+        document.getElementById('rouletteResult').style.display = 'none';
+        document.getElementById('rouletteResult').innerHTML = '';
+        document.getElementById('multiplierButtons').style.display = 'flex';
+
+        const itemsList = document.getElementById('caseItemsList');
+        itemsList.innerHTML = '';
+        const sortedItems = [...caseData.items].sort((a, b) => b.price - a.price);
+        sortedItems.forEach(item => {
+            const el = document.createElement('div');
+            el.className = `item-slot ${item.rarity}`;
+            let content = `<span class="img-fallback">${item.emoji || '🔫'}</span>`;
+            if (item.text) {
+                content = `<div style="font-size: 20px; font-weight: bold; color: ${item.price === 0 ? 'var(--red)' : 'var(--green)'}; margin-bottom: 5px;">${item.text}</div>`;
+            }
+            el.innerHTML = `${content}<div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
+            itemsList.appendChild(el);
+        });
+        document.getElementById('caseMenuModal').classList.add('active');
+    }
+
+    function closeMenu() {
+        if (isSpinning) return;
+        document.getElementById('caseMenuModal').classList.remove('active');
+        document.getElementById('rouletteBlock').classList.remove('active');
+        document.getElementById('caseImageWrapper').style.display = 'flex';
+        document.getElementById('rouletteResult').style.display = 'none';
+    }
+
+    function toggleFastMode() {
+        isFastMode = !isFastMode;
+        const container = document.getElementById('fastModeContainer');
+        const checkbox = document.getElementById('fastModeToggle');
+        if (isFastMode) { container.classList.add('active'); checkbox.checked = true; }
+        else { container.classList.remove('active'); checkbox.checked = false; }
+    }
+
+    function openCase(multiplier) {
+        if (isSpinning) return;
+        const totalCost = selectedCase.price;
+        if (currentBalance < totalCost) {
+            showMinesMessage(`❌ Недостаточно средств! Нужно ${totalCost} руб.`, 'lose');
+            return;
+        }
+        currentBalance -= totalCost; updateBalanceUI();
+        document.getElementById('caseImageWrapper').style.display = 'none';
+        document.getElementById('rouletteBlock').classList.add('active');
+        document.getElementById('multiplierButtons').style.display = 'none';
+        document.getElementById('rouletteResult').style.display = 'none';
+        document.getElementById('rouletteResult').innerHTML = '';
+        startRoulette();
+    }
+
+    function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function startRoulette() {
+        isSpinning = true;
+        const track = document.getElementById('rouletteTrack');
+        track.innerHTML = '';
+        track.style.transform = 'translateY(-50%) translateX(0)';
+        const winIndex = 65;
+        let winnerItem = null;
+        for (let i = 0; i < 80; i++) {
+            let rand = Math.random() * 100, cumulative = 0, randomItem = selectedCase.items[0];
+            for (let item of selectedCase.items) {
+                cumulative += item.chance;
+                if (rand <= cumulative) { randomItem = item; break; }
+            }
+            if (i === winIndex) winnerItem = randomItem;
+            const div = document.createElement('div');
+            div.className = `roulette-item ${getRarityClass(randomItem.rarity)}`;
+            if (randomItem.text) {
+                div.innerHTML = `<div style="font-size:14px;font-weight:bold;color:${randomItem.price===0?'var(--red)':'var(--green)'}">${randomItem.text}</div><div class="name">${randomItem.name}</div>`;
+            } else {
+                div.innerHTML = `<span class="img-fallback">${randomItem.emoji || '🔫'}</span><div class="name">${randomItem.name}</div><div class="price">${randomItem.price} руб.</div>`;
+            }
+            track.appendChild(div);
+        }
+        const duration = isFastMode ? 3000 : 7000;
+        const firstItem = track.children[0];
+        const itemWidth = firstItem.offsetWidth + 10;
+        const containerWidth = track.parentElement.offsetWidth;
+        const randomOffset = (Math.random() - 0.5) * 100;
+        const targetX = -(winIndex * itemWidth) + (containerWidth / 2) - (itemWidth / 2) + randomOffset;
+        let startTime = null;
+        function animate(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeInOutCubic(progress);
+            track.style.transform = `translateY(-50%) translateX(${targetX * eased}px)`;
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                const winnerEl = track.children[winIndex];
+                winnerEl.classList.add('winner');
+                setTimeout(() => winnerEl.classList.remove('winner'), 600);
+                if (winnerItem.price > 0 && !winnerItem.text) inventory.push(winnerItem);
+                casesOpened++;
+                updateProfileStats();
+                const resultEl = document.getElementById('rouletteResult');
+                if (winnerItem.price === 0) {
+                    resultEl.innerHTML = `😔 Выпало: ${winnerItem.name} (пусто)`;
+                } else {
+                    resultEl.innerHTML = `🎉 Выпало: ${winnerItem.name} (${winnerItem.price} руб.)`;
+                }
+                resultEl.style.display = 'block';
+                setTimeout(() => { document.getElementById('multiplierButtons').style.display = 'flex'; }, 1500);
+                isSpinning = false;
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+
+    function switchTab(tab) {
+        closeProfile();
+        closeMenu();
+        closeWalletModal();
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+
+        document.getElementById('casesSection').style.display = 'none';
+        document.getElementById('upgradeSection').style.display = 'none';
+        document.getElementById('minesSection').style.display = 'none';
+
+        if (tab === 'cases') {
+            document.getElementById('casesSection').style.display = 'flex';
+        } else if (tab === 'upgrade') {
+            document.getElementById('upgradeSection').style.display = 'block';
+            renderUpgradeUI();
+        } else if (tab === 'mines') {
+            document.getElementById('minesSection').style.display = 'block';
+            renderMinesField();
+            updateMinesPreview();
+        }
+    }
+
+    let upgMyIndices = [];
+    let upgTargetItem = null;
+    const MAX_SELECT = 4;
+
+    function filterTargets(filter) {
+        if (isUpgradeInProgress) return;
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (filter === null && btn.innerText === 'Все') btn.classList.add('active');
+            else if (filter === 75 && btn.innerText === '75%') btn.classList.add('active');
+            else if (filter === 50 && btn.innerText === '50%') btn.classList.add('active');
+            else if (filter === 25 && btn.innerText === '25%') btn.classList.add('active');
+            else if (filter === 'x3' && btn.innerText === 'x3') btn.classList.add('active');
+            else if (filter === 'x5' && btn.innerText === 'x5') btn.classList.add('active');
+            else if (filter === 'x10' && btn.innerText === 'x10') btn.classList.add('active');
+        });
+        renderTargetList();
+    }
+
+    function selectMyItem(index) {
+        if (isUpgradeInProgress) return;
+        const existingPos = upgMyIndices.indexOf(index);
+        if (existingPos > -1) {
+            upgMyIndices.splice(existingPos, 1);
+        } else {
+            if (upgMyIndices.length >= MAX_SELECT) {
+                showMinesMessage(`❌ Максимум ${MAX_SELECT} скина`, 'lose');
+                return;
+            }
+            upgMyIndices.push(index);
+        }
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (upgTargetItem && !upgTargetItem.isMoney && upgTargetItem.price <= sum) upgTargetItem = null;
+        if (upgTargetItem && upgTargetItem.isMoney) upgTargetItem = null;
+        renderUpgradeUI();
+    }
+
+    function removeSelectedSlot(pos) {
+        if (isUpgradeInProgress) return;
+        upgMyIndices.splice(pos, 1);
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (upgTargetItem && !upgTargetItem.isMoney && upgTargetItem.price <= sum) upgTargetItem = null;
+        if (upgTargetItem && upgTargetItem.isMoney) upgTargetItem = null;
+        renderUpgradeUI();
+    }
+
+    function resetSelection() {
+        if (isUpgradeInProgress) return;
+        upgMyIndices = [];
+        upgTargetItem = null;
+        renderUpgradeUI();
+    }
+
+    function selectTargetItem(item) {
+        if (isUpgradeInProgress) return;
+        upgTargetItem = item;
+        renderUpgradeUI();
+    }
+
+    function renderTargetList() {
+        const targetList = document.getElementById('targetInventoryList');
+        targetList.innerHTML = '';
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (sum === 0) {
+            targetList.innerHTML = '<div style="grid-column:1/-1; color:#888; text-align:center;">Сначала выберите свои скины</div>';
+            return;
+        }
+        let filteredSkins = allSkins.filter(s => s.price > sum);
+        if (currentFilter !== null) {
+            if (typeof currentFilter === 'number') {
+                filteredSkins = filteredSkins.filter(s => {
+                    const chance = (sum / s.price) * 100;
+                    return Math.abs(chance - currentFilter) <= 1;
+                });
+            } else if (currentFilter === 'x3') {
+                filteredSkins = filteredSkins.filter(s => s.price >= sum * 2.5 && s.price <= sum * 3.5);
+            } else if (currentFilter === 'x5') {
+                filteredSkins = filteredSkins.filter(s => s.price >= sum * 4.5 && s.price <= sum * 5.5);
+            } else if (currentFilter === 'x10') {
+                filteredSkins = filteredSkins.filter(s => s.price >= sum * 9 && s.price <= sum * 11);
+            }
+        }
+        if (filteredSkins.length === 0) {
+            let moneyValue = sum * 2;
+            if (currentFilter === 'x3') moneyValue = sum * 3;
+            else if (currentFilter === 'x5') moneyValue = sum * 5;
+            else if (currentFilter === 'x10') moneyValue = sum * 10;
+            else if (typeof currentFilter === 'number') moneyValue = sum / (currentFilter / 100);
+            moneyValue = Math.round(moneyValue * 100) / 100;
+            const el = document.createElement('div');
+            el.className = 'upg-slot';
+            const virtualItem = { name: "Денежный эквивалент", price: moneyValue, rarity: "gold", isMoney: true, emoji: "💵" };
+            el.onclick = () => selectTargetItem(virtualItem);
+            el.innerHTML = `<span class="img-fallback">💵</span><div class="name">Баланс</div><div class="price">${moneyValue} руб.</div>`;
+            targetList.appendChild(el);
+            return;
+        }
+        filteredSkins.sort((a,b) => a.price - b.price).forEach((item) => {
+            const el = document.createElement('div');
+            el.className = 'upg-slot';
+            if (upgTargetItem === item) el.classList.add('selected');
+            el.onclick = () => selectTargetItem(item);
+            el.innerHTML = `<span class="img-fallback">${item.emoji || '🔫'}</span><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
+            targetList.appendChild(el);
+        });
+    }
+
+    function renderUpgradeUI() {
+        const leftCard = document.getElementById('leftSkinCard');
+        const actions = document.getElementById('selectedActions');
+        leftCard.className = 'selected-skin-card';
+        leftCard.style.borderStyle = 'solid';
+        leftCard.style.borderColor = '#333';
+
+        let html = `<div class="selected-skins-grid">`;
+        for (let i = 0; i < MAX_SELECT; i++) {
+            const idx = upgMyIndices[i];
+            const item = idx !== undefined ? inventory[idx] : null;
+            if (item) {
+                html += `<div class="selected-skin-slot filled ${item.rarity}" onclick="removeSelectedSlot(${i})" title="Убрать">
+                    <span class="img-fallback">${item.emoji || '🔫'}</span>
+                    <div class="slot-name">${item.name}</div>
+                    <div class="slot-price">${item.price} руб.</div>
+                </div>`;
+            } else {
+                html += `<div class="selected-skin-slot empty"><div class="slot-emoji">➕</div></div>`;
+            }
+        }
+        html += `</div>`;
+
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (upgMyIndices.length > 0) {
+            html += `<div class="selected-total">${sum} руб.<small>Сумма ставки (${upgMyIndices.length}/${MAX_SELECT})</small></div>`;
+            actions.style.display = 'flex';
+        } else {
+            html += `<div style="color: var(--text-dim); font-size: 15px; margin-top: 15px;">Выберите до ${MAX_SELECT} скинов<br>из инвентаря ниже</div>`;
+            actions.style.display = 'none';
+        }
+        leftCard.innerHTML = html;
+
+        const rightCard = document.getElementById('rightSkinCard');
+        if (upgTargetItem) {
+            if (upgTargetItem.isMoney) {
+                rightCard.className = `selected-skin-card gold`;
+                rightCard.innerHTML = `<div style="font-size:80px;color:var(--gold);margin-bottom:10px;">💵</div><div class="name">Денежный эквивалент</div><div class="price">${upgTargetItem.price} руб.</div>`;
+            } else {
+                rightCard.className = `selected-skin-card ${upgTargetItem.rarity}`;
+                rightCard.innerHTML = `<div style="font-size:100px;margin-bottom:10px;">${upgTargetItem.emoji || '🔫'}</div><div class="name">${upgTargetItem.name}</div><div class="price">${upgTargetItem.price} руб.</div>`;
+            }
+        } else {
+            rightCard.className = 'selected-skin-card placeholder';
+            rightCard.innerHTML = `<div style="font-size: 60px; margin-bottom: 20px;">🎯</div><div style="font-size: 24px;">Выберите желаемый скин</div>`;
+        }
+
+        const myList = document.getElementById('myInventoryList');
+        myList.innerHTML = '';
+        if (inventory.length === 0) {
+            myList.innerHTML = '<div style="grid-column:1/-1; color:#888; text-align:center;">Пусто</div>';
+        } else {
+            inventory.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'upg-slot';
+                if (upgMyIndices.includes(index)) el.classList.add('selected');
+                el.onclick = () => selectMyItem(index);
+                el.innerHTML = `<span class="img-fallback">${item.emoji || '🔫'}</span><div class="name">${item.name}</div><div class="price">${item.price} руб.</div>`;
+                myList.appendChild(el);
+            });
+        }
+
+        renderTargetList();
+        updateWheelUI();
+    }
+
+    function updateWheelUI() {
+        const btn = document.getElementById('upgStartBtn');
+        const wheelBg = document.getElementById('fortuneWheel');
+        const arrowWrapper = document.getElementById('wheelArrowWrapper');
+        const resultMsg = document.getElementById('upgResultMessage');
+        const centerText = document.getElementById('wheelCenterText');
+        if (isUpgradeInProgress) return;
+        resultMsg.style.display = 'none';
+        arrowWrapper.style.transition = 'none';
+        arrowWrapper.style.transform = `rotate(0deg)`;
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (sum > 0 && upgTargetItem) {
+            const chance = Math.min(1, sum / upgTargetItem.price);
+            const chancePercent = chance * 100;
+            btn.disabled = false;
+            centerText.innerText = `${chancePercent.toFixed(1)}%`;
+            const degree = chance * 360;
+            const halfDegree = degree / 2;
+            const startAngle = 180 - halfDegree;
+            const endAngle = 180 + halfDegree;
+            wheelBg.style.background = `conic-gradient(#2a2a2a 0deg, #2a2a2a ${startAngle}deg, #ff6600 ${startAngle}deg, #ffcc00 ${endAngle}deg, #2a2a2a ${endAngle}deg, #2a2a2a 360deg)`;
+        } else {
+            btn.disabled = true;
+            wheelBg.style.background = `conic-gradient(#2a2a2a 0deg, #2a2a2a 360deg)`;
+            centerText.innerText = '0%';
+        }
+    }
+
+    function startUpgrade() {
+        const sum = upgMyIndices.reduce((s, idx) => s + inventory[idx].price, 0);
+        if (sum === 0 || !upgTargetItem) return;
+        isUpgradeInProgress = true;
+        const chance = Math.min(1, sum / upgTargetItem.price);
+        const success = Math.random() < chance;
+
+        const toRemove = upgMyIndices.slice().sort((a, b) => b - a);
+        toRemove.forEach(idx => inventory.splice(idx, 1));
+
+        const wonItem = upgTargetItem;
+        const wasSuccess = success;
+
+        if (wasSuccess) {
+            if (wonItem.isMoney) {
+                currentBalance += wonItem.price;
+                updateBalanceUI();
+            } else {
+                inventory.push(wonItem);
+            }
+        }
+
+        upgradesDone++;
+        updateProfileStats();
+        upgMyIndices = [];
+        renderUpgradeUI();
+
+        const btn = document.getElementById('upgStartBtn');
+        btn.disabled = true;
+        btn.innerText = 'Крутим...';
+        const arrowWrapper = document.getElementById('wheelArrowWrapper');
+        const resultMsg = document.getElementById('upgResultMessage');
+        resultMsg.style.display = 'none';
+
+        const degree = chance * 360;
+        const halfDegree = degree / 2;
+        let targetDeg = 0;
+        const randomSpins = Math.floor(Math.random() * 4) + 5;
+        const baseRotation = randomSpins * 360;
+        if (wasSuccess) {
+            const randomOffset = (Math.random() * degree) - halfDegree;
+            targetDeg = 0 + randomOffset;
+        } else {
+            const randomOffset = Math.random() * (360 - degree);
+            targetDeg = halfDegree + randomOffset;
+        }
+        const totalRotation = baseRotation + targetDeg;
+        const dur = upgradeDuration;
+
+        setTimeout(() => {
+            arrowWrapper.style.transition = `transform ${dur}s cubic-bezier(0.1, 0.8, 0.1, 1)`;
+            arrowWrapper.style.transform = `rotate(${totalRotation}deg)`;
+            activeUpgradeTimeout = setTimeout(() => {
+                finishUpgradeVisual(wasSuccess, wonItem);
+            }, dur * 1000 + 100);
+        }, 50);
+    }
+
+    function finishUpgradeVisual(success, item) {
+        activeUpgradeTimeout = null;
+        const btn = document.getElementById('upgStartBtn');
+        const resultMsg = document.getElementById('upgResultMessage');
+
+        btn.innerText = 'Крутить';
+        btn.style.display = 'block';
+        btn.disabled = true;
+
+        resultMsg.style.display = 'block';
+        if (success) {
+            if (item.isMoney) {
+                resultMsg.className = 'upg-result-message win';
+                resultMsg.innerText = `🎉 УСПЕХ! Начислено ${item.price} руб. на баланс`;
+            } else {
+                resultMsg.className = 'upg-result-message win';
+                resultMsg.innerText = `🎉 УСПЕХ! ${item.name}`;
+            }
+        } else {
+            resultMsg.className = 'upg-result-message lose';
+            resultMsg.innerText = `💀 ПРОВАЛ! Скины сгорели`;
+        }
+
+        const arrowWrapper = document.getElementById('wheelArrowWrapper');
+        arrowWrapper.style.transition = 'none';
+        arrowWrapper.style.transform = 'rotate(0deg)';
+        document.getElementById('wheelCenterText').innerText = '0%';
+        document.getElementById('fortuneWheel').style.background = `conic-gradient(#2a2a2a 0deg, #2a2a2a 360deg)`;
+        isUpgradeInProgress = false;
+        renderUpgradeUI();
+        resultMsg.style.display = 'block';
+    }
+
+    function calcMinesMultiplier(openedCount, mines) {
+        let mult = 1;
+        const safe = MINES_GRID - mines;
+        for (let i = 0; i < openedCount; i++) {
+            mult *= (safe - i) / (MINES_GRID - i);
+        }
+        return 1 / mult;
+    }
+
+    function updateMinesPreview() {
+        if (minesActive) return;
+        const mines = parseInt(document.getElementById('minesCount').value);
+        const multEl = document.getElementById('minesMultiplier');
+        if (isNaN(mines) || mines < 3 || mines > 24) {
+            multEl.style.display = 'none';
+            return;
+        }
+        const mult = calcMinesMultiplier(1, mines);
+        multEl.style.display = 'block';
+        multEl.innerHTML = `x${mult.toFixed(2)}<div>за 1-е поле при ${mines} минах</div>`;
+    }
+
+    function renderMinesField() {
+        const field = document.getElementById('minesField');
+        field.innerHTML = '';
+        for (let i = 0; i < MINES_GRID; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'mines-cell';
+            cell.dataset.index = i;
+            cell.onclick = () => openMinesCell(i);
+            field.appendChild(cell);
+        }
+    }
+
+    function startMines() {
+        if (minesActive) return;
+        const betStr = document.getElementById('minesBet').value;
+        const minesStr = document.getElementById('minesCount').value;
+        const bet = parseFloat(betStr);
+        const mines = parseInt(minesStr);
+
+        if (isNaN(bet) || bet < 0.01) {
+            showMinesMessage('❌ Минимальная ставка 0.01 ₽', 'lose');
+            return;
+        }
+        if (isNaN(mines) || mines < 3 || mines > 24) {
+            showMinesMessage('❌ Мин должно быть от 3 до 24', 'lose');
+            return;
+        }
+        if (currentBalance < bet) {
+            showMinesMessage('❌ Недостаточно средств!', 'lose');
+            return;
+        }
+
+        currentBalance -= bet;
+        updateBalanceUI();
+
+        minesActive = true;
+        minesBet = bet;
+        minesCount = mines;
+        minesOpened = [];
+        minesCurrentMultiplier = 1;
+        minesCurrentWin = bet;
+
+        minesMinePositions = [];
+        const positions = [...Array(MINES_GRID).keys()];
+        for (let i = 0; i < mines; i++) {
+            const idx = Math.floor(Math.random() * positions.length);
+            minesMinePositions.push(positions[idx]);
+            positions.splice(idx, 1);
+        }
+
+        renderMinesField();
+        updateMinesUI();
+        document.getElementById('minesStartBtn').disabled = true;
+        document.getElementById('minesStartBtn').style.display = 'none';
+        document.getElementById('minesTakeBtn').style.display = 'block';
+        document.getElementById('minesTakeBtn').disabled = true;
+        document.getElementById('minesStats').style.display = 'block';
+        document.getElementById('minesMultiplier').style.display = 'block';
+        document.getElementById('minesPotentialRow').style.display = 'flex';
+        document.getElementById('minesMessage').style.display = 'none';
+    }
+
+    function openMinesCell(index) {
+        if (!minesActive || minesOpened.includes(index)) return;
+
+        const cell = document.querySelector(`.mines-cell[data-index="${index}"]`);
+        if (!cell) return;
+        cell.classList.add('disabled');
+
+        if (minesMinePositions.includes(index)) {
+            minesOpened.push(index);
+            cell.classList.add('opened', 'mine');
+            cell.innerText = '💣';
+            cell.style.color = 'var(--red)';
+            loseMines();
+        } else {
+            minesOpened.push(index);
+            cell.classList.add('opened');
+            cell.innerText = '💎';
+            cell.style.color = 'var(--green)';
+            updateMinesUI();
+
+            const safe = MINES_GRID - minesCount;
+            if (minesOpened.length >= safe) {
+                takeMinesMoney(true);
+            }
+        }
+    }
+
+    function updateMinesUI() {
+        const openedCount = minesOpened.length;
+        const safe = MINES_GRID - minesCount;
+        const mult = calcMinesMultiplier(openedCount, minesCount);
+        minesCurrentMultiplier = mult;
+        minesCurrentWin = minesBet * mult;
+
+        document.getElementById('minesMultiplier').innerHTML = `x${mult.toFixed(2)}<div>Текущий выигрыш</div>`;
+        document.getElementById('minesStatBet').innerText = minesBet.toFixed(2) + ' ₽';
+        document.getElementById('minesStatOpened').innerText = openedCount;
+        document.getElementById('minesStatMines').innerText = minesCount;
+        document.getElementById('minesPotential').innerText = minesCurrentWin.toFixed(2) + ' ₽';
+
+        if (openedCount > 0) {
+            document.getElementById('minesTakeBtn').disabled = false;
+            const nextMult = calcMinesMultiplier(openedCount + 1, minesCount);
+            document.getElementById('minesStatNext').innerText = openedCount < safe ? `x${nextMult.toFixed(2)}` : 'MAX';
+        } else {
+            document.getElementById('minesTakeBtn').disabled = true;
+            document.getElementById('minesStatNext').innerText = '—';
+        }
+    }
+
+    function takeMinesMoney(allSafe) {
+        if (!minesActive) return;
+        if (minesOpened.length === 0 && !allSafe) {
+            showMinesMessage('❌ Откройте хотя бы одно поле', 'lose');
+            return;
+        }
+        const win = minesBet * minesCurrentMultiplier;
+        currentBalance += win;
+        updateBalanceUI();
+        showMinesMessage(`💰 Забрано ${win.toFixed(2)} ₽ (x${minesCurrentMultiplier.toFixed(2)})`, 'win');
+        endMines();
+    }
+
+    function loseMines() {
+        showMinesMessage(`💀 Попал на мину! Потеряно ${minesBet.toFixed(2)} ₽`, 'lose');
+        minesMinePositions.forEach(pos => {
+            const cell = document.querySelector(`.mines-cell[data-index="${pos}"]`);
+            if (cell && !cell.classList.contains('opened')) {
+                cell.classList.add('opened', 'mine');
+                cell.innerText = '💣';
+                cell.style.color = 'var(--red)';
+            }
+        });
+        endMines();
+    }
+
+    function endMines() {
+        minesActive = false;
+        document.getElementById('minesStartBtn').disabled = false;
+        document.getElementById('minesStartBtn').style.display = 'block';
+        document.getElementById('minesTakeBtn').style.display = 'none';
+    }
+
+    function showMinesMessage(text, type) {
+        const msg = document.getElementById('minesMessage');
+        msg.innerText = text;
+        msg.className = `mines-message ${type}`;
+        msg.style.display = 'block';
+    }
+
+    function selectPayment(method, el) {
+        selectedPaymentMethod = method;
+        document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function openWalletModal() {
+        document.getElementById('walletModal').classList.add('active');
+        document.getElementById('promoInput').value = '';
+        document.getElementById('promoMessage').innerText = '';
+        document.getElementById('promoCheckBtn').style.background = '#333';
+        document.getElementById('promoCheckBtn').style.color = '#888';
+        document.getElementById('depositInput').value = '';
+    }
+    function closeWalletModal() { document.getElementById('walletModal').classList.remove('active'); }
+
+    function checkPromoColor() {
+        const code = document.getElementById('promoInput').value.trim();
+        const btn = document.getElementById('promoCheckBtn');
+        if (code === 'ROMA5' || code === 'KILKA') {
+            btn.style.background = 'var(--green)';
+            btn.style.color = '#fff';
+        } else {
+            btn.style.background = '#333';
+            btn.style.color = '#888';
+        }
+    }
+
+    function applyPromo() {
+        const code = document.getElementById('promoInput').value.trim();
+        const msg = document.getElementById('promoMessage');
+        if (code === 'ROMA5' || code === 'KILKA') {
+            msg.innerText = '🎉 Промокод активирован! +5% к пополнению';
+            msg.style.color = 'var(--green)';
+            document.getElementById('promoCheckBtn').style.background = 'var(--green)';
+            document.getElementById('promoCheckBtn').style.color = '#fff';
+        } else if (code === '') {
+            msg.innerText = '';
+        } else {
+            msg.innerText = '❌ Неверный промокод';
+            msg.style.color = 'var(--red)';
+            document.getElementById('promoCheckBtn').style.background = '#333';
+            document.getElementById('promoCheckBtn').style.color = '#888';
+        }
+    }
+
+    function depositMoney() {
+        let amount = parseFloat(document.getElementById('depositInput').value);
+        const msg = document.getElementById('promoMessage');
+        const code = document.getElementById('promoInput').value.trim();
+        
+        if (isNaN(amount) || amount < 10) {
+            msg.innerText = 'Минимальная сумма пополнения — 10 рублей.';
+            msg.style.color = 'var(--red)';
+            return;
+        }
+        
+        let bonus = 0;
+        if (code === 'ROMA5' || code === 'KILKA') {
+            bonus = amount * 0.05;
+        }
+        
+        const totalAdded = amount + bonus;
+        currentBalance += totalAdded;
+        totalDeposited += totalAdded;
+        updateBalanceUI();
+        updateProfileRank();
+        
+        if (bonus > 0) {
+            msg.innerText = `✅ Баланс пополнен на ${amount} руб. + ${bonus.toFixed(2)} руб. (бонус)`;
+        } else {
+            msg.innerText = `✅ Баланс пополнен на ${amount} руб.`;
+        }
+        msg.style.color = 'var(--green)';
+        document.getElementById('depositInput').value = '';
+        document.getElementById('promoInput').value = '';
+        checkPromoColor();
+    }
+
+    function openProfile() {
+        document.getElementById('caseMenuModal').classList.remove('active');
+        document.getElementById('rouletteBlock').classList.remove('active');
+        document.getElementById('caseImageWrapper').style.display = 'flex';
+        document.getElementById('rouletteResult').style.display = 'none';
+        updateProfileInventory();
+        updateProfileRank();
+        document.getElementById('profileModal').classList.add('active');
+    }
+    function closeProfile() {
+        document.getElementById('profileModal').classList.remove('active');
+    }
+    function updateProfileStats() {
+        document.getElementById('profileCases').textContent = casesOpened;
+        document.getElementById('profileUpgrades').textContent = upgradesDone;
+    }
+
+    function toggleSettings() {
+        const panel = document.getElementById('settingsPanel');
+        panel.classList.toggle('active');
+    }
+
+    function updateUpgradeDuration(val) {
+        upgradeDuration = parseInt(val);
+        document.getElementById('upgradeDurationValue').innerText = val + ' сек';
+    }
+
+    function sellItem(index) {
+        const item = inventory[index];
+        if (!item) return;
+        currentBalance += item.price;
+        updateBalanceUI();
+        inventory.splice(index, 1);
+        updateProfileInventory();
+    }
+
+    function updateProfileInventory() {
+        const grid = document.getElementById('profileInventory');
+        if (inventory.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:#666;"><div style="font-size:60px;margin-bottom:15px;">🕳️</div><h3>Инвентарь пуст</h3></div>`;
+        } else {
+            grid.innerHTML = inventory.map((item, index) => `
+                <div class="upg-slot ${item.rarity} sellable-item">
+                    <span class="img-fallback">${item.emoji || '🔫'}</span>
+                    <div class="name">${item.name}</div>
+                    <div class="price">${item.price} руб.</div>
+                    <div class="sell-overlay">
+                        <div class="price-tag">${item.price} руб.</div>
+                        <button class="sell-btn" onclick="sellItem(${index})">💰 ПРОДАТЬ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    document.querySelectorAll('.profile-tab').forEach(tab => {
+        tab.onclick = () => {
+            document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        };
+    });
+
+    updateBalanceUI();
+    updateProfileStats();
+    updateProfileRank();
+    updateMinesPreview();
+</script>
+</body>
+</html>
